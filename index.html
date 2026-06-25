@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitLog — Workout Tracker</title>
+  <meta name="description" content="Track your workouts, log sets and reps, analyze strength progress." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Loading -->
+  <div class="fb-loading" id="fbLoading">
+    <div class="fb-spinner"></div>
+    <p>Loading FitLog…</p>
+  </div>
+
+  <!-- ══ AUTH ══ -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-bg">
+      <div class="auth-blob blob1"></div>
+      <div class="auth-blob blob2"></div>
+      <div class="auth-blob blob3"></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-logo">Fit<span>Log</span></div>
+      <p class="auth-tagline">Log lifts. Track progress. Get stronger.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Log In</button>
+        <button class="auth-tab" data-tab="signup">Sign Up</button>
+      </div>
+
+      <form class="auth-form" id="loginForm">
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required />
+            <button type="button" class="pw-toggle" data-target="loginPassword">👁</button>
+          </div>
+        </div>
+        <p class="auth-error hidden" id="loginError"></p>
+        <button type="submit" class="btn-auth">Log In</button>
+        <p class="auth-switch">No account? <a href="#" data-switch="signup">Sign up</a></p>
+      </form>
+
+      <form class="auth-form hidden" id="signupForm">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="signupName" placeholder="Alex Johnson" required />
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="field-group">
+          <label>Password <span class="hint-text">(min 6 chars)</span></label>
+          <div class="pw-wrap">
+            <input type="password" id="signupPassword" placeholder="••••••••" autocomplete="new-password" required minlength="6" />
+            <button type="button" class="pw-toggle" data-target="signupPassword">👁</button>
+          </div>
+        </div>
+        <p class="auth-error hidden" id="signupError"></p>
+        <button type="submit" class="btn-auth">Create Account</button>
+        <p class="auth-switch">Have an account? <a href="#" data-switch="login">Log in</a></p>
+      </form>
+
+      <div class="auth-demo">
+        <span>or</span>
+        <button class="btn-demo" id="demoBtn">Try Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ APP ══ -->
+  <div class="app hidden" id="appShell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-logo">FitLog</div>
+        <div class="user-card">
+          <div class="avatar" id="sidebarAvatar">A</div>
+          <div class="user-info">
+            <div class="user-name" id="sidebarName">User</div>
+            <div class="user-email" id="sidebarEmail">user@email.com</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-group-label">Train</div>
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button class="nav-item" data-view="workout">Log Workout</button>
+          <div class="nav-group-label">Review</div>
+          <button class="nav-item" data-view="history">History</button>
+          <button class="nav-item" data-view="analytics">Analytics</button>
+          <div class="nav-group-label">Account</div>
+          <button class="nav-item" data-view="settings">Settings</button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-stat-card">
+          <div class="ss-label-icon">STK</div>
+          <div>
+            <div class="ss-val" id="sidebarStreak">0</div>
+            <div class="ss-lbl">week streak</div>
+          </div>
+        </div>
+        <button class="btn-logout" id="logoutBtn">↩ Log Out</button>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="content-area">
+
+      <!-- ── DASHBOARD ── -->
+      <section class="view active" id="viewDashboard">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Good <span id="timeOfDay">morning</span>, <span id="greetName">there</span></h2>
+            <p class="view-sub" id="todayDate"></p>
+          </div>
+          <button class="btn-primary" id="quickStartBtn">+ Start Workout</button>
+        </div>
+
+        <div class="dash-stats">
+          <div class="ds-card">
+            <div class="ds-label">This Week</div>
+            <div class="ds-val" id="dsWeekWorkouts">0</div>
+            <div class="ds-sub">workouts</div>
+          </div>
+          <div class="ds-card">
+            <div class="ds-label">Total Volume</div>
+            <div class="ds-val" id="dsTotalVolume">0</div>
+            <div class="ds-sub">lbs this week</div>
+          </div>
+          <div class="ds-card">
+            <div class="ds-label">Total Sets</div>
+            <div class="ds-val" id="dsTotalSets">0</div>
+            <div class="ds-sub">this week</div>
+          </div>
+          <div class="ds-card accent-card">
+            <div class="ds-label">PRs Set</div>
+            <div class="ds-val" id="dsPRs">0</div>
+            <div class="ds-sub">all time</div>
+          </div>
+        </div>
+
+        <!-- Weekly activity -->
+        <div class="dash-row">
+          <div class="dash-panel">
+            <h3 class="panel-title">Weekly Activity</h3>
+            <div class="week-dots" id="weekDots"></div>
+          </div>
+          <div class="dash-panel">
+            <h3 class="panel-title">Muscle Groups This Week</h3>
+            <div class="muscle-bars" id="muscleBars"></div>
+          </div>
+        </div>
+
+        <!-- Recent workouts -->
+        <div class="recent-section">
+          <h3 class="panel-title">Recent Workouts</h3>
+          <div class="recent-list" id="recentList"></div>
+          <div class="empty-state hidden" id="emptyDash">
+            <p class="es-title">No workouts yet</p>
+            <p class="es-sub">Start your first workout to begin tracking.</p>
+            <button class="btn-primary" onclick="document.getElementById('quickStartBtn').click()">+ Start Workout</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── LOG WORKOUT ── -->
+      <section class="view hidden" id="viewWorkout">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title" id="workoutViewTitle">Log Workout</h2>
+            <p class="view-sub" id="workoutTimer">Ready to start</p>
+          </div>
+          <div class="workout-header-actions">
+            <button class="btn-secondary hidden" id="cancelWorkoutBtn">Cancel</button>
+            <button class="btn-primary" id="startFinishBtn">Start Workout</button>
+          </div>
+        </div>
+
+        <!-- Pre-start state -->
+        <div id="preWorkoutState">
+          <div class="field-group" style="max-width:360px;margin-bottom:20px">
+            <label>Workout Name</label>
+            <input type="text" id="workoutNameInput" placeholder="e.g. Push Day, Leg Day…" maxlength="50" />
+          </div>
+          <h3 class="panel-title" style="margin-bottom:12px">Quick Start Templates</h3>
+          <div class="template-grid" id="templateGrid"></div>
+        </div>
+
+        <!-- Active workout state -->
+        <div id="activeWorkoutState" class="hidden">
+          <div class="active-exercises" id="activeExercises"></div>
+          <button class="btn-add-exercise" id="addExerciseBtn">+ Add Exercise</button>
+        </div>
+      </section>
+
+      <!-- ── REST TIMER (fixed overlay, shown during active workout) ── -->
+      <div class="rest-timer hidden" id="restTimer">
+        <div class="rt-header">
+          <span class="rt-label">Rest Timer</span>
+          <button class="rt-close" id="rtClose">✕</button>
+        </div>
+        <div class="rt-ring-wrap">
+          <svg class="rt-ring-svg" viewBox="0 0 80 80">
+            <circle class="rt-ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="rt-ring-fg" id="rtRingFg" cx="40" cy="40" r="34"/>
+          </svg>
+          <div class="rt-countdown" id="rtCountdown">90</div>
+        </div>
+        <div class="rt-set-label" id="rtSetLabel"></div>
+        <div class="rt-actions">
+          <button class="rt-adj-btn" id="rtMinus">−15s</button>
+          <button class="rt-skip-btn" id="rtSkip">Skip</button>
+          <button class="rt-adj-btn" id="rtPlus">+15s</button>
+        </div>
+        <div class="rt-default-row">
+          <span>Default</span>
+          <div class="rt-default-btns">
+            <button class="rt-default-opt" data-sec="60">1m</button>
+            <button class="rt-default-opt" data-sec="90">90s</button>
+            <button class="rt-default-opt" data-sec="120">2m</button>
+            <button class="rt-default-opt" data-sec="180">3m</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── HISTORY ── -->
+      <section class="view hidden" id="viewHistory">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Workout History</h2>
+            <p class="view-sub" id="historyCount">0 workouts logged</p>
+          </div>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="empty-state hidden" id="emptyHistory">
+          <p class="es-title">No workouts yet</p>
+          <p class="es-sub">Your completed workouts will appear here.</p>
+        </div>
+      </section>
+
+      <!-- ── ANALYTICS ── -->
+      <section class="view hidden" id="viewAnalytics">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Analytics</h2>
+            <p class="view-sub">Your strength & volume over time</p>
+          </div>
+        </div>
+        <div class="analytics-grid">
+          <div class="a-card wide">
+            <h3 class="a-card-title">Weekly Volume <span class="a-hint">(lbs, last 8 weeks)</span></h3>
+            <div class="volume-chart" id="volumeChart"></div>
+          </div>
+          <div class="a-card wide">
+            <h3 class="a-card-title">Workout Frequency <span class="a-hint">(last 16 weeks)</span></h3>
+            <div class="heatmap-outer" id="freqHeatmap"></div>
+          </div>
+          <div class="a-card wide">
+            <h3 class="a-card-title">Exercise History <span class="a-hint">— search any exercise</span></h3>
+            <div class="ex-history-search-wrap">
+              <input type="text" id="exHistorySearch" class="ex-history-input" placeholder="Search Squat, Bench Press, Deadlift…" autocomplete="off" />
+              <div class="ex-history-suggestions hidden" id="exHistorySuggestions"></div>
+            </div>
+            <div id="exHistoryChart"></div>
+          </div>
+          <div class="a-card">
+            <h3 class="a-card-title">Muscle Group Split</h3>
+            <div id="splitChart"></div>
+          </div>
+          <div class="a-card">
+            <h3 class="a-card-title">Personal Records</h3>
+            <div id="prList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SETTINGS ── -->
+      <section class="view hidden" id="viewSettings">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Settings</h2>
+            <p class="view-sub">Manage your account and preferences</p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3 class="settings-section-title">Profile</h3>
+            <div class="field-group">
+              <label>Display Name</label>
+              <input type="text" id="settingsName" />
+            </div>
+            <div class="field-group">
+              <label>Email</label>
+              <input type="email" id="settingsEmail" readonly />
+            </div>
+            <div class="field-group">
+              <label>Weight Unit</label>
+              <select id="weightUnit">
+                <option value="lbs">lbs</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+            <button class="btn-primary" id="saveProfile">Save Profile</button>
+          </div>
+          <div class="settings-card">
+            <h3 class="settings-section-title">Appearance</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Theme</div>
+                <div class="setting-desc">Switch between dark and light mode</div>
+              </div>
+              <button class="theme-btn" id="themeToggle">🌙 Dark</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Accent Color</div>
+                <div class="setting-desc">Choose your preferred color</div>
+              </div>
+              <div class="color-swatches" id="colorSwatches">
+                <button class="swatch active" data-color="#ff6935" style="background:#ff6935"></button>
+                <button class="swatch" data-color="#7c6dfa" style="background:#7c6dfa"></button>
+                <button class="swatch" data-color="#06b6d4" style="background:#06b6d4"></button>
+                <button class="swatch" data-color="#10b981" style="background:#10b981"></button>
+                <button class="swatch" data-color="#ef4444" style="background:#ef4444"></button>
+                <button class="swatch" data-color="#ec4899" style="background:#ec4899"></button>
+              </div>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3 class="settings-section-title">Data</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Export Data</div>
+                <div class="setting-desc">Download all workouts as JSON</div>
+              </div>
+              <button class="btn-secondary" id="exportBtn">Export</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Clear All Data</div>
+                <div class="setting-desc">Permanently delete all workout history</div>
+              </div>
+              <button class="btn-danger" id="clearDataBtn">Clear</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ── ADD EXERCISE MODAL ── -->
+  <div class="modal-overlay hidden" id="exerciseModalOverlay">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>Add Exercise</h3>
+        <button class="modal-close" id="exerciseModalClose">✕</button>
+      </div>
+      <input type="text" class="exercise-search" id="exerciseSearch" placeholder="Search exercises…" />
+      <div class="muscle-filter" id="muscleFilter"></div>
+      <div class="exercise-grid" id="exerciseGrid"></div>
+    </div>
+  </div>
+
+  <!-- ── WORKOUT DETAIL MODAL ── -->
+  <div class="modal-overlay hidden" id="detailModalOverlay">
+    <div class="modal modal-wide" id="detailModal">
+      <div class="modal-header">
+        <h3 id="detailModalTitle">Workout Details</h3>
+        <button class="modal-close" id="detailModalClose">✕</button>
+      </div>
+      <div id="detailModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ── PROGRESSION MODAL ── -->
+  <div class="modal-overlay hidden" id="progressionModalOverlay">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3 id="progressionTitle">Exercise Progress</h3>
+        <button class="modal-close" id="progressionModalClose">✕</button>
+      </div>
+      <div id="progressionContent"></div>
+    </div>
+  </div>
+
+  <!-- ── CONFIRM MODAL ── -->
+  <div class="modal-overlay hidden" id="confirmOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <button class="modal-close" id="confirmClose">✕</button>
+      </div>
+      <p id="confirmMessage" style="color:var(--muted);margin-bottom:20px;font-size:0.9rem"></p>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="confirmCancel">Cancel</button>
+        <button class="btn-danger" id="confirmOk">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
